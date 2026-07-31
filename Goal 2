@@ -1,0 +1,63 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error
+data = pd.read_csv(r"D:\python\carwash_dataset.csv")
+features = [
+    "pump_pressure_bar",
+    "pump_current_A",
+    "pump_vibration_g",
+    "water_flow_lpm",
+    "brush_current_A",
+    "brush_torque_Nm",
+    "health_index",
+    "cycle_time_s"
+]
+
+X = data[features]
+y = data["RUL_cycles"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    random_state=42
+)
+
+
+model = RandomForestRegressor(
+    n_estimators=100,
+    random_state=42
+)
+
+model.fit(X_train, y_train)
+
+
+pred = model.predict(X_test)
+
+mae = mean_absolute_error(y_test, pred)
+
+print("Mean Absolute Error:", round(mae, 2), "wash cycles")
+
+live_data = pd.read_csv(r"D:\python\carwash_dataset.csv")
+
+live_data = live_data[features]
+
+rul_prediction = model.predict(live_data)
+for i, remaining in enumerate(rul_prediction):
+
+    remaining = round(remaining)
+
+    print("\nMachine", i + 1)
+    print("Estimated Remaining Washes:", remaining)
+
+    if remaining <= 20:
+        print("Maintenance Status : URGENT")
+        print("Recommendation : Schedule pump replacement immediately.")
+
+    elif remaining <= 50:
+        print("Maintenance Status : WARNING")
+        print("Recommendation : Plan maintenance soon.")
+
+    else:
+        print("Maintenance Status : HEALTHY")
+        print("Recommendation : Pump can continue operating.")
